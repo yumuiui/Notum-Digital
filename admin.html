@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Notum Digital</title>
+  <!-- Sem indexação pelo Google -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f7f9ff; --surface: #ffffff; --border: rgba(29,78,216,.1); --border-h: rgba(29,78,216,.24);
+      --brand: #1d4ed8; --brand-h: #2563eb; --brand-pale: #eff6ff; --brand-glow: rgba(29,78,216,.2);
+      --gold: #92400e; --gold-pale: #fffbeb; --gold-border: rgba(146,64,14,.2);
+      --text: #0f172a; --text-2: #475569; --text-3: #94a3b8;
+      --red: #dc2626; --red-pale: #fef2f2;
+      --green: #16a34a; --green-pale: #f0fdf4;
+      --font: 'Inter', -apple-system, system-ui, sans-serif;
+      --ease: cubic-bezier(.16,1,.3,1);
+    }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100svh; -webkit-font-smoothing: antialiased; }
+
+    /* ── Login ── */
+    #loginScreen {
+      min-height: 100svh; display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 48px 40px; width: 100%; max-width: 400px;
+      box-shadow: 0 8px 40px rgba(15,30,100,.1);
+    }
+    .login-logo {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 32px;
+    }
+    .login-logo-mark {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--brand), #3b82f6);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .login-logo-text { font-size: 16px; font-weight: 700; color: var(--text); }
+    .login-logo-text span { color: var(--brand); }
+    .login-title { font-size: 1.4rem; font-weight: 700; letter-spacing: -.03em; margin-bottom: 6px; }
+    .login-sub   { font-size: 13.5px; color: var(--text-2); font-weight: 300; margin-bottom: 28px; }
+    .form-label  { font-size: 12px; font-weight: 600; color: var(--text); letter-spacing: .04em; text-transform: uppercase; display: block; margin-bottom: 6px; }
+    .form-input  {
+      width: 100%; padding: 12px 16px; font-size: 14px; font-family: var(--font);
+      border: 1px solid var(--border); border-radius: 12px; background: var(--bg);
+      color: var(--text); outline: none; transition: border-color .2s, box-shadow .2s;
+      margin-bottom: 16px;
+    }
+    .form-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(29,78,216,.1); }
+    .btn-login {
+      width: 100%; padding: 13px; background: var(--brand); color: #fff;
+      font-size: 14.5px; font-weight: 600; border: none; border-radius: 99px; cursor: pointer;
+      box-shadow: 0 4px 16px var(--brand-glow); transition: background .2s, box-shadow .2s, transform .15s;
+    }
+    .btn-login:hover { background: var(--brand-h); box-shadow: 0 8px 24px var(--brand-glow); transform: translateY(-1px); }
+    .login-error {
+      background: var(--red-pale); border: 1px solid rgba(220,38,38,.2);
+      border-radius: 10px; padding: 10px 14px;
+      font-size: 13px; color: var(--red); margin-bottom: 16px; display: none;
+    }
+
+    /* ── Dashboard ── */
+    #dashboard { display: none; }
+
+    .top-bar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px; height: 60px; gap: 16px;
+    }
+    .top-bar-left { display: flex; align-items: center; gap: 12px; }
+    .top-bar-logo { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text); }
+    .top-bar-logo-mark {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, var(--brand), #3b82f6);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .top-bar-badge {
+      font-size: 11px; font-weight: 600; letter-spacing: .06em;
+      padding: 3px 8px; border-radius: 6px;
+      background: var(--brand-pale); color: var(--brand); border: 1px solid var(--border);
+    }
+    .top-bar-right { display: flex; gap: 8px; align-items: center; }
+    .btn-sm {
+      padding: 7px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+      cursor: pointer; transition: all .2s; white-space: nowrap;
+    }
+    .btn-sm:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-pale); }
+    .btn-sm.primary { background: var(--brand); color: #fff; border-color: var(--brand); box-shadow: 0 2px 8px var(--brand-glow); }
+    .btn-sm.primary:hover { background: var(--brand-h); }
+    .btn-sm.danger { color: var(--red); }
+    .btn-sm.danger:hover { border-color: var(--red); background: var(--red-pale); }
+
+    .admin-main { max-width: 1080px; margin: 0 auto; padding: 32px 28px; }
+
+    /* Stats */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px 22px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .stat-val { font-size: 1.8rem; font-weight: 800; letter-spacing: -.04em; color: var(--text); }
+    .stat-lbl { font-size: 12px; color: var(--text-3); }
+
+    /* Posts list */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .section-header h2 { font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; }
+
+    .posts-table {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+    }
+    .table-header {
+      display: grid; grid-template-columns: 1fr 110px 100px 80px 120px;
+      gap: 12px; padding: 12px 20px;
+      background: var(--bg); border-bottom: 1px solid var(--border);
+      font-size: 11px; font-weight: 700; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: .08em;
+    }
+    .table-row {
+      display: grid; grid-template-columns: 1fr 110px 100px 80px 120px;
+      gap: 12px; padding: 14px 20px; align-items: center;
+      border-bottom: 1px solid var(--border); transition: background .2s;
+    }
+    .table-row:last-child { border-bottom: none; }
+    .table-row:hover { background: var(--bg); }
+    .row-title { font-size: 14px; font-weight: 500; color: var(--text); }
+    .row-title .row-excerpt { font-size: 12px; color: var(--text-3); font-weight: 300; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .row-cat {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px;
+      width: fit-content;
+    }
+    .row-date { font-size: 12px; color: var(--text-3); }
+    .status-badge {
+      font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px;
+      width: fit-content;
+    }
+    .status-published { background: var(--green-pale); color: var(--green); }
+    .status-draft     { background: var(--bg); color: var(--text-3); border: 1px solid var(--border); }
+    .row-actions { display: flex; gap: 6px; }
+    .act-btn {
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+      color: var(--text-2); transition: all .2s;
+    }
+    .act-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-pale); }
+    .act-btn.del:hover { border-color: var(--red); color: var(--red); background: var(--red-pale); }
+
+    /* Post Editor Modal */
+    .editor-modal {
+      display: none; position: fixed; inset: 0; z-index: 500;
+      background: rgba(15,23,42,.4); backdrop-filter: blur(8px);
+      overflow-y: auto; padding: 40px 20px;
+    }
+    .editor-modal.open { display: flex; align-items: flex-start; justify-content: center; }
+    .editor-inner {
+      background: var(--surface); border-radius: 24px;
+      max-width: 800px; width: 100%;
+      box-shadow: 0 24px 64px rgba(15,30,100,.16);
+      animation: modal-in .3s var(--ease);
+    }
+    @keyframes modal-in {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .editor-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 24px 28px; border-bottom: 1px solid var(--border);
+    }
+    .editor-header h3 { font-size: 1rem; font-weight: 700; }
+    .editor-body { padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-select {
+      width: 100%; padding: 11px 14px; font-size: 14px; font-family: var(--font);
+      border: 1px solid var(--border); border-radius: 12px; background: var(--bg);
+      color: var(--text); outline: none; cursor: pointer;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(29,78,216,.1); }
+
+    .form-textarea {
+      width: 100%; min-height: 220px; padding: 12px 16px;
+      font-size: 14px; font-family: var(--font); line-height: 1.7;
+      border: 1px solid var(--border); border-radius: 12px; background: var(--bg);
+      color: var(--text); outline: none; resize: vertical;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(29,78,216,.1); }
+
+    .editor-footer {
+      display: flex; justify-content: flex-end; gap: 10px;
+      padding: 20px 28px; border-top: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+      background: var(--text); color: #fff; padding: 12px 22px;
+      border-radius: 99px; font-size: 13.5px; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(15,23,42,.25);
+      z-index: 9999; opacity: 0; pointer-events: none;
+      transition: opacity .3s;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Password change section */
+    .danger-section {
+      background: var(--surface); border: 1px solid rgba(220,38,38,.2);
+      border-radius: 16px; padding: 24px; margin-top: 32px;
+    }
+    .danger-title { font-size: 13px; font-weight: 700; color: var(--red); margin-bottom: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .danger-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+    .danger-row .form-group { flex: 1; min-width: 180px; }
+    .btn-danger { padding: 11px 20px; background: var(--red); color: #fff; font-size: 13.5px; font-weight: 600; border: none; border-radius: 99px; cursor: pointer; transition: opacity .2s; }
+    .btn-danger:hover { opacity: .88; }
+
+    @media (max-width: 768px) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .table-header, .table-row { grid-template-columns: 1fr 90px; }
+      .table-header > *:nth-child(n+3),
+      .table-row   > *:nth-child(n+3) { display: none; }
+      .form-row { grid-template-columns: 1fr; }
+      .top-bar { padding: 0 16px; }
+      .admin-main { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.5C16.5 22.15 20 17.25 20 12V6L12 2z" fill="white" opacity=".3"/><path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.5C16.5 22.15 20 17.25 20 12V6L12 2z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="login-logo-text">Notum <span>Digital</span></div>
+    </div>
+    <div class="login-title">Painel Admin</div>
+    <div class="login-sub">Acesso restrito ao administrador do blog.</div>
+    <div class="login-error" id="loginError">Senha incorreta. Tente novamente.</div>
+    <label class="form-label" for="pwInput">Senha</label>
+    <input type="password" class="form-input" id="pwInput" placeholder="Digite sua senha" autocomplete="current-password">
+    <button class="btn-login" id="btnLogin">Entrar</button>
+  </div>
+</div>
+
+<!-- ── DASHBOARD ── -->
+<div id="dashboard">
+
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <div class="top-bar-logo">
+        <div class="top-bar-logo-mark">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.5C16.5 22.15 20 17.25 20 12V6L12 2z" fill="white" opacity=".3"/><path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.5C16.5 22.15 20 17.25 20 12V6L12 2z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        Notum Digital
+      </div>
+      <span class="top-bar-badge">Blog Admin</span>
+    </div>
+    <div class="top-bar-right">
+      <button class="btn-sm" onclick="window.open('blog.html','_blank')">Ver blog</button>
+      <button class="btn-sm primary" onclick="openEditor()">+ Novo post</button>
+      <button class="btn-sm danger" id="btnLogout">Sair</button>
+    </div>
+  </div>
+
+  <div class="admin-main">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val" id="statTotal">0</div>
+        <div class="stat-lbl">Posts totais</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statPublished">0</div>
+        <div class="stat-lbl">Publicados</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statDrafts">0</div>
+        <div class="stat-lbl">Rascunhos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statCats">4</div>
+        <div class="stat-lbl">Categorias</div>
+      </div>
+    </div>
+
+    <!-- Posts list -->
+    <div class="section-header">
+      <h2>Todos os posts</h2>
+    </div>
+    <div class="posts-table">
+      <div class="table-header">
+        <div>Título</div>
+        <div>Categoria</div>
+        <div>Data</div>
+        <div>Status</div>
+        <div>Ações</div>
+      </div>
+      <div id="postsList"></div>
+    </div>
+
+    <!-- Segurança / Senha -->
+    <div class="danger-section">
+      <div class="danger-title">🔐 Alterar senha do admin</div>
+      <div class="danger-row">
+        <div class="form-group">
+          <label class="form-label" for="newPw">Nova senha</label>
+          <input type="password" class="form-input" id="newPw" placeholder="Mínimo 6 caracteres" style="margin-bottom:0">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirmPw">Confirmar</label>
+          <input type="password" class="form-input" id="confirmPw" placeholder="Repita a senha" style="margin-bottom:0">
+        </div>
+        <button class="btn-danger" id="btnChangePw">Salvar senha</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── EDITOR MODAL ── -->
+<div class="editor-modal" id="editorModal">
+  <div class="editor-inner">
+    <div class="editor-header">
+      <h3 id="editorTitle">Novo post</h3>
+      <button class="btn-sm" onclick="closeEditor()">Cancelar</button>
+    </div>
+    <div class="editor-body">
+      <div class="form-row">
+        <div class="form-group full">
+          <label class="form-label">Título do post *</label>
+          <input type="text" class="form-input" id="fTitle" placeholder="Ex: Como funciona o Bird ID?" style="margin-bottom:0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Categoria *</label>
+          <select class="form-select" id="fCat">
+            <option value="Certificados">Certificados</option>
+            <option value="Dicas">Dicas</option>
+            <option value="Novidades">Novidades</option>
+            <option value="Guias">Guias</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Emoji / Ícone</label>
+          <input type="text" class="form-input" id="fEmoji" placeholder="🔏 📄 💡 📊" style="margin-bottom:0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Cor do card</label>
+          <select class="form-select" id="fCover">
+            <option value="cover-blue">Azul</option>
+            <option value="cover-gold">Dourado</option>
+            <option value="cover-green">Verde</option>
+            <option value="cover-purple">Roxo</option>
+            <option value="cover-teal">Teal</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="fStatus">
+            <option value="1">Publicado</option>
+            <option value="0">Rascunho</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Resumo (aparece no card) *</label>
+        <input type="text" class="form-input" id="fExcerpt" placeholder="Uma frase que descreve o post..." style="margin-bottom:0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Conteúdo completo *</label>
+        <textarea class="form-textarea" id="fContent" placeholder="Escreva o artigo completo aqui. Use quebras de linha para separar parágrafos."></textarea>
+      </div>
+      <input type="hidden" id="fId">
+    </div>
+    <div class="editor-footer">
+      <button class="btn-sm" onclick="closeEditor()">Cancelar</button>
+      <button class="btn-sm primary" id="btnSavePost">Salvar post</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ── Config ── */
+const STORAGE_KEY    = 'nd_blog_posts';
+const SESSION_KEY    = 'nd_admin_session';
+const PW_KEY         = 'nd_admin_pw';
+const DEFAULT_PW     = 'Notum@2025';
+
+const catClass = { Certificados: 'cat-cert', Dicas: 'cat-dica', Novidades: 'cat-news', Guias: 'cat-guide' };
+const catStyle = {
+  Certificados: 'background:#eff6ff;color:#1d4ed8',
+  Dicas:        'background:#fffbeb;color:#92400e',
+  Novidades:    'background:#f0fdf4;color:#166534',
+  Guias:        'background:#faf5ff;color:#6b21a8',
+};
+
+/* ── Auth ── */
+function getPassword() { return localStorage.getItem(PW_KEY) || DEFAULT_PW; }
+function isLoggedIn()  { return sessionStorage.getItem(SESSION_KEY) === '1'; }
+function login(pw)     { return pw === getPassword(); }
+function logout()      { sessionStorage.removeItem(SESSION_KEY); location.reload(); }
+
+/* ── Posts ── */
+function getPosts() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+}
+function savePosts(posts) { localStorage.setItem(STORAGE_KEY, JSON.stringify(posts)); }
+
+function formatDate(d) {
+  return new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+/* ── Toast ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ── Render ── */
+function updateStats() {
+  const posts = getPosts();
+  const pub   = posts.filter(p => p.published).length;
+  document.getElementById('statTotal').textContent     = posts.length;
+  document.getElementById('statPublished').textContent = pub;
+  document.getElementById('statDrafts').textContent    = posts.length - pub;
+}
+
+function renderPosts() {
+  const list  = document.getElementById('postsList');
+  const posts = getPosts();
+  if (!posts.length) {
+    list.innerHTML = `<div style="padding:40px;text-align:center;color:var(--text-3);font-size:14px">Nenhum post criado ainda. Clique em "+ Novo post".</div>`;
+    return;
+  }
+  list.innerHTML = posts.map(p => `
+    <div class="table-row">
+      <div>
+        <div class="row-title">${p.title}</div>
+        <div class="row-title"><div class="row-excerpt">${p.excerpt}</div></div>
+      </div>
+      <div>
+        <span class="row-cat" style="${catStyle[p.category] || ''}">${p.category}</span>
+      </div>
+      <div class="row-date">${formatDate(p.date)}</div>
+      <div>
+        <span class="status-badge ${p.published ? 'status-published' : 'status-draft'}">
+          ${p.published ? 'Publicado' : 'Rascunho'}
+        </span>
+      </div>
+      <div class="row-actions">
+        <button class="act-btn" onclick="editPost('${p.id}')">Editar</button>
+        <button class="act-btn" onclick="togglePublish('${p.id}')">${p.published ? 'Ocultar' : 'Publicar'}</button>
+        <button class="act-btn del" onclick="deletePost('${p.id}')">Excluir</button>
+      </div>
+    </div>
+  `).join('');
+  updateStats();
+}
+
+/* ── Editor ── */
+let editingId = null;
+
+function openEditor(id) {
+  editingId = id || null;
+  const modal = document.getElementById('editorModal');
+  document.getElementById('editorTitle').textContent = id ? 'Editar post' : 'Novo post';
+
+  if (id) {
+    const post = getPosts().find(p => p.id === id);
+    if (!post) return;
+    document.getElementById('fId').value      = post.id;
+    document.getElementById('fTitle').value   = post.title;
+    document.getElementById('fCat').value     = post.category;
+    document.getElementById('fEmoji').value   = post.emoji || '';
+    document.getElementById('fCover').value   = post.cover || 'cover-blue';
+    document.getElementById('fStatus').value  = post.published ? '1' : '0';
+    document.getElementById('fExcerpt').value = post.excerpt;
+    document.getElementById('fContent').value = post.content;
+  } else {
+    document.getElementById('fId').value      = '';
+    document.getElementById('fTitle').value   = '';
+    document.getElementById('fCat').value     = 'Certificados';
+    document.getElementById('fEmoji').value   = '📄';
+    document.getElementById('fCover').value   = 'cover-blue';
+    document.getElementById('fStatus').value  = '1';
+    document.getElementById('fExcerpt').value = '';
+    document.getElementById('fContent').value = '';
+  }
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeEditor() {
+  document.getElementById('editorModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function savePost() {
+  const title   = document.getElementById('fTitle').value.trim();
+  const excerpt = document.getElementById('fExcerpt').value.trim();
+  const content = document.getElementById('fContent').value.trim();
+  if (!title || !excerpt || !content) { showToast('❌ Preencha título, resumo e conteúdo.'); return; }
+
+  const posts = getPosts();
+  const id    = document.getElementById('fId').value || ('post-' + Date.now());
+  const post  = {
+    id,
+    title,
+    category:  document.getElementById('fCat').value,
+    emoji:     document.getElementById('fEmoji').value || '📄',
+    cover:     document.getElementById('fCover').value,
+    published: document.getElementById('fStatus').value === '1',
+    excerpt,
+    content,
+    date:      new Date().toISOString().split('T')[0],
+  };
+
+  const idx = posts.findIndex(p => p.id === id);
+  if (idx >= 0) posts[idx] = post; else posts.unshift(post);
+  savePosts(posts);
+  renderPosts();
+  closeEditor();
+  showToast('✅ Post salvo com sucesso!');
+}
+
+function editPost(id)         { openEditor(id); }
+function togglePublish(id)    {
+  const posts = getPosts();
+  const post  = posts.find(p => p.id === id);
+  if (!post) return;
+  post.published = !post.published;
+  savePosts(posts); renderPosts();
+  showToast(post.published ? '✅ Post publicado!' : '📦 Post movido para rascunho.');
+}
+function deletePost(id) {
+  if (!confirm('Tem certeza que deseja excluir esse post? Não tem como desfazer.')) return;
+  savePosts(getPosts().filter(p => p.id !== id));
+  renderPosts();
+  showToast('🗑️ Post excluído.');
+}
+
+/* ── Change password ── */
+document.getElementById('btnChangePw').addEventListener('click', () => {
+  const pw1 = document.getElementById('newPw').value;
+  const pw2 = document.getElementById('confirmPw').value;
+  if (!pw1 || pw1.length < 6) { showToast('❌ Senha muito curta (mínimo 6 caracteres).'); return; }
+  if (pw1 !== pw2) { showToast('❌ As senhas não coincidem.'); return; }
+  localStorage.setItem(PW_KEY, pw1);
+  document.getElementById('newPw').value = '';
+  document.getElementById('confirmPw').value = '';
+  showToast('🔐 Senha alterada com sucesso!');
+});
+
+/* ── Init ── */
+document.getElementById('btnLogin').addEventListener('click', doLogin);
+document.getElementById('pwInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function doLogin() {
+  const pw = document.getElementById('pwInput').value;
+  if (login(pw)) {
+    sessionStorage.setItem(SESSION_KEY, '1');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboard').style.display   = 'block';
+    renderPosts();
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwInput').focus();
+  }
+}
+
+document.getElementById('btnLogout').addEventListener('click', logout);
+document.getElementById('btnSavePost').addEventListener('click', savePost);
+document.getElementById('editorModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('editorModal')) closeEditor();
+});
+
+if (isLoggedIn()) {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashboard').style.display   = 'block';
+  renderPosts();
+}
+</script>
+</body>
+</html>

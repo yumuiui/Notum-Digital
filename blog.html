@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog — Notum Digital</title>
+  <meta name="description" content="Dicas sobre Certificado Digital, e-CPF, e-CNPJ e muito mais. Conteúdo da Notum Digital.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Blog-specific styles ── */
+    .blog-hero {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 120px 0 60px;
+    }
+    .blog-hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 200; letter-spacing: -.05em;
+      color: var(--text); margin-bottom: 12px;
+    }
+    .blog-hero p { font-size: 1.0625rem; color: var(--text-2); font-weight: 300; }
+
+    .blog-filters {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .filter-btn {
+      padding: 7px 16px; border-radius: 99px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-2); transition: all .2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--brand); color: #fff;
+      border-color: var(--brand);
+      box-shadow: 0 4px 12px var(--brand-glow);
+    }
+
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .post-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: border-color .3s, transform .3s var(--ease-out), box-shadow .3s;
+      cursor: pointer;
+    }
+    .post-card:hover {
+      border-color: var(--border-h);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .post-cover {
+      height: 180px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px;
+      flex-shrink: 0;
+    }
+    .cover-blue   { background: linear-gradient(135deg, #eff6ff, #dbeafe); }
+    .cover-gold   { background: linear-gradient(135deg, #fffbeb, #fef3c7); }
+    .cover-green  { background: linear-gradient(135deg, #f0fdf4, #dcfce7); }
+    .cover-purple { background: linear-gradient(135deg, #faf5ff, #ede9fe); }
+    .cover-teal   { background: linear-gradient(135deg, #ecfeff, #cffafe); }
+
+    .post-body { padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+
+    .post-meta {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .post-cat {
+      font-size: 11px; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; padding: 3px 10px;
+      border-radius: 99px;
+    }
+    .cat-cert   { background: var(--brand-pale); color: var(--brand); }
+    .cat-dica   { background: var(--gold-pale); color: var(--gold); }
+    .cat-news   { background: #f0fdf4; color: #166534; }
+    .cat-guide  { background: #faf5ff; color: #6b21a8; }
+
+    .post-date { font-size: 12px; color: var(--text-3); margin-left: auto; }
+
+    .post-title {
+      font-size: 1.0625rem; font-weight: 700;
+      letter-spacing: -.02em; color: var(--text);
+      line-height: 1.4;
+    }
+    .post-excerpt {
+      font-size: 13.5px; color: var(--text-2);
+      line-height: 1.65; font-weight: 300; flex: 1;
+    }
+    .post-read {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600; color: var(--brand);
+      margin-top: 4px;
+    }
+    .post-read svg { transition: transform .2s; }
+    .post-card:hover .post-read svg { transform: translateX(4px); }
+
+    /* Empty state */
+    .blog-empty {
+      grid-column: 1 / -1;
+      text-align: center; padding: 80px 20px;
+      color: var(--text-3);
+    }
+    .blog-empty span { font-size: 48px; display: block; margin-bottom: 16px; }
+    .blog-empty p { font-size: 15px; font-weight: 300; }
+
+    /* Modal de post */
+    .post-modal {
+      display: none; position: fixed; inset: 0; z-index: 2000;
+      background: rgba(15,23,42,.4); backdrop-filter: blur(8px);
+      overflow-y: auto; padding: 60px 20px;
+    }
+    .post-modal.open { display: flex; align-items: flex-start; justify-content: center; }
+
+    .post-modal-inner {
+      background: var(--surface); border-radius: 24px;
+      max-width: 720px; width: 100%;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: modal-in .35s var(--ease-out);
+    }
+    @keyframes modal-in {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-cover { height: 220px; display: flex; align-items: center; justify-content: center; font-size: 64px; }
+    .modal-content { padding: 40px; }
+    .modal-meta { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+    .modal-title {
+      font-size: 1.8rem; font-weight: 700; letter-spacing: -.04em;
+      color: var(--text); line-height: 1.2; margin-bottom: 20px;
+    }
+    .modal-body {
+      font-size: 15px; color: var(--text-2); line-height: 1.8;
+      font-weight: 300; white-space: pre-wrap;
+    }
+    .modal-close {
+      position: absolute; top: 20px; right: 20px;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--bg); border: 1px solid var(--border);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: var(--text-2); font-size: 20px; line-height: 1;
+      transition: background .2s;
+    }
+    .modal-close:hover { background: var(--border); }
+    .modal-wrapper { position: relative; max-width: 720px; width: 100%; }
+
+    .modal-wa {
+      display: inline-flex; align-items: center; gap: 10px;
+      margin-top: 32px; padding: 13px 22px;
+      background: #25d366; color: #fff; font-size: 14px; font-weight: 600;
+      border-radius: 99px; border: none; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(37,211,102,.35);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .modal-wa:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(37,211,102,.45); }
+
+    @media (max-width: 768px) {
+      .blog-grid { grid-template-columns: 1fr; }
+      .modal-content { padding: 24px; }
+      .modal-title { font-size: 1.4rem; }
+    }
+    @media (max-width: 480px) {
+      .blog-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV (igual ao site principal) ── -->
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.5C16.5 22.15 20 17.25 20 12V6L12 2z" fill="currentColor" opacity=".25"/><path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.5C16.5 22.15 20 17.25 20 12V6L12 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="logo-text">Notum <span>Digital</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html#certificados">Certificados</a>
+        <a href="index.html#como-funciona">Como funciona</a>
+        <a href="index.html#diferenciais">Por que a Notum</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="blog.html" style="color:var(--brand);font-weight:600">Blog</a>
+      </nav>
+      <div class="nav-right">
+        <a href="index.html#contato" class="btn-nav">Falar com Vinicius</a>
+        <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-bg" id="mobileBg"></div>
+  <div class="mobile-nav" id="mobileNav">
+    <a href="index.html#certificados">Certificados</a>
+    <a href="index.html#como-funciona">Como funciona</a>
+    <a href="index.html#diferenciais">Por que a Notum</a>
+    <a href="index.html#faq">FAQ</a>
+    <a href="blog.html">Blog</a>
+    <a href="index.html#contato" class="btn-nav">Falar com Vinicius</a>
+  </div>
+
+  <!-- ── HERO ── -->
+  <div class="blog-hero">
+    <div class="container">
+      <div class="section-tag">Blog</div>
+      <h1>Dicas sobre<br>Certificado Digital</h1>
+      <p>Tudo que você precisa saber sobre e-CPF, e-CNPJ, Bird ID e muito mais.</p>
+    </div>
+  </div>
+
+  <!-- ── BLOG ── -->
+  <section class="section">
+    <div class="container">
+      <div class="blog-filters" id="blogFilters">
+        <button class="filter-btn active" data-cat="todos">Todos</button>
+        <button class="filter-btn" data-cat="Certificados">Certificados</button>
+        <button class="filter-btn" data-cat="Dicas">Dicas</button>
+        <button class="filter-btn" data-cat="Novidades">Novidades</button>
+        <button class="filter-btn" data-cat="Guias">Guias</button>
+      </div>
+      <div class="blog-grid" id="blogGrid">
+        <!-- posts renderizados via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MODAL DE POST ── -->
+  <div class="post-modal" id="postModal">
+    <div class="modal-wrapper">
+      <button class="modal-close" id="modalClose">×</button>
+      <div class="post-modal-inner">
+        <div class="modal-cover" id="modalCover"></div>
+        <div class="modal-content">
+          <div class="modal-meta" id="modalMeta"></div>
+          <h2 class="modal-title" id="modalTitle"></h2>
+          <div class="modal-body" id="modalBody"></div>
+          <button class="modal-wa" id="modalWa">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Tirar dúvida com Vinicius
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FLOAT WA ── -->
+  <a href="#" class="wa-float" id="waFloat">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    <span class="wa-float-label">Falar com Vinicius</span>
+  </a>
+
+  <script>
+  'use strict';
+
+  const WA_NUM = '5521964238864';
+  function waUrl(msg) { return `https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}`; }
+
+  /* ── Posts padrão (exemplo) ── */
+  const DEFAULT_POSTS = [
+    {
+      id: 'default-1',
+      title: 'O que é um Certificado Digital e por que você precisa de um?',
+      category: 'Certificados',
+      excerpt: 'Entenda de uma vez por todas o que é um certificado digital, para que serve e quem precisa ter.',
+      content: `O Certificado Digital é a sua identidade eletrônica. Assim como o RG comprova quem você é no mundo físico, o certificado comprova quem você é no mundo digital — com validade jurídica plena, reconhecida pelo governo federal.
+
+É emitido e regulamentado pelo ITI (Instituto Nacional de Tecnologia da Informação) através da cadeia ICP-Brasil, que é a infraestrutura de chaves públicas brasileira.
+
+Quem precisa?
+
+→ MEI, ME e demais empresas que emitem Nota Fiscal Eletrônica (NF-e) precisam do e-CNPJ
+→ Contadores, advogados, médicos e profissionais liberais que assinam documentos digitalmente
+→ Qualquer pessoa que precise acessar sistemas do governo, como e-Social, Receita Federal, INSS
+→ Quem quer fazer uma procuração eletrônica sem ir ao cartório
+
+A Notum Digital facilita todo esse processo. Em vez de enfrentar filas e burocracia, você faz tudo com a gente pelo WhatsApp — rápido, seguro e com suporte do início ao fim.`,
+      emoji: '🔏',
+      cover: 'cover-blue',
+      date: '2025-01-15',
+      published: true
+    },
+    {
+      id: 'default-2',
+      title: 'A1 ou A3? Qual certificado escolher para a sua empresa?',
+      category: 'Guias',
+      excerpt: 'A dúvida mais comum entre quem vai emitir o certificado. Veja as diferenças e tome a decisão certa.',
+      content: `Essa é a pergunta que mais recebemos no WhatsApp. Vamos resolver de uma vez:
+
+CERTIFICADO A1 — Software
+• Arquivo instalado no computador
+• Validade de 1 ano
+• Pode ser usado em qualquer computador (desde que o arquivo seja copiado)
+• Mais barato
+• Ideal para quem trabalha só em um computador e quer praticidade
+
+CERTIFICADO A3 — Token ou Cartão
+• Dispositivo físico (pendrive criptografado ou cartão com chip)
+• Validade de 1 a 3 anos
+• Maior segurança — a chave privada nunca sai do dispositivo
+• Não pode ser copiado — mais difícil de ser roubado
+• Ideal para escritórios de contabilidade, advogados e quem precisa de mais segurança
+
+BIRD ID — Nuvem
+• Acessa pelo aplicativo no celular
+• Validade de 1 a 3 anos
+• Funciona em qualquer dispositivo, em qualquer lugar
+• Mesma validade jurídica do A3
+• Perfeito para quem trabalha remoto ou precisa assinar documentos de qualquer lugar
+
+Nossa recomendação: se você é MEI ou pequena empresa e usa o certificado no computador do escritório, o A1 resolve bem e custa menos. Se você precisa de mais mobilidade ou segurança, vá de A3 ou Bird ID.
+
+Ficou em dúvida? Fale com o Vinicius — em 5 minutos você sabe qual é o certo para o seu caso.`,
+      emoji: '📊',
+      cover: 'cover-purple',
+      date: '2025-01-22',
+      published: true
+    },
+    {
+      id: 'default-3',
+      title: 'MEI precisa de Certificado Digital?',
+      category: 'Dicas',
+      excerpt: 'Nem todo MEI precisa, mas há casos em que é obrigatório. Veja se você é um deles.',
+      content: `Resposta curta: depende do que você faz.
+
+MEI que PRECISA do certificado digital:
+✓ Emite Nota Fiscal de Serviço eletrônica (NFS-e) em alguns municípios que exigem o certificado
+✓ Tem funcionários — precisa do eSocial com certificado
+✓ Trabalha com órgãos públicos ou licitações
+✓ Quer emitir NF-e de produtos (ICMS)
+
+MEI que pode não precisar (por enquanto):
+→ Presta serviços e usa o PGDAS-D para declarar (sem NF-e eletrônica)
+→ Não tem funcionários e não negocia com governo
+
+Mas atenção: mesmo que hoje você não precise, ter o certificado facilita muito sua vida. Você consegue acessar o portal do Simples Nacional, fazer declarações, verificar pendências no CNPJ e assinar documentos sem sair de casa.
+
+E o e-CPF? O MEI pode usar o e-CPF (certificado pessoa física) para muitos desses acessos — e ele é mais barato que o e-CNPJ.
+
+Ainda em dúvida? Manda uma mensagem para o Vinicius com seu ramo de atividade. Em minutos ele te fala exatamente o que você precisa.`,
+      emoji: '💡',
+      cover: 'cover-gold',
+      date: '2025-02-03',
+      published: true
+    }
+  ];
+
+  /* ── Storage ── */
+  const STORAGE_KEY = 'nd_blog_posts';
+
+  function getPosts() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return [...DEFAULT_POSTS, ...saved];
+    } catch { return DEFAULT_POSTS; }
+  }
+
+  /* ── Render ── */
+  const catClass = { Certificados: 'cat-cert', Dicas: 'cat-dica', Novidades: 'cat-news', Guias: 'cat-guide' };
+
+  function formatDate(d) {
+    return new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  let currentFilter = 'todos';
+
+  function renderPosts() {
+    const grid  = document.getElementById('blogGrid');
+    const posts = getPosts().filter(p => p.published && (currentFilter === 'todos' || p.category === currentFilter));
+    if (!posts.length) {
+      grid.innerHTML = `<div class="blog-empty"><span>📝</span><p>Nenhum post nessa categoria ainda. Em breve!</p></div>`;
+      return;
+    }
+    grid.innerHTML = posts.map(p => `
+      <div class="post-card" data-id="${p.id}">
+        <div class="post-cover ${p.cover || 'cover-blue'}">${p.emoji || '📄'}</div>
+        <div class="post-body">
+          <div class="post-meta">
+            <span class="post-cat ${catClass[p.category] || 'cat-cert'}">${p.category}</span>
+            <span class="post-date">${formatDate(p.date)}</span>
+          </div>
+          <div class="post-title">${p.title}</div>
+          <div class="post-excerpt">${p.excerpt}</div>
+          <div class="post-read">
+            Ler artigo
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('.post-card').forEach(card => {
+      card.addEventListener('click', () => openPost(card.dataset.id));
+    });
+  }
+
+  function openPost(id) {
+    const post = getPosts().find(p => p.id === id);
+    if (!post) return;
+    document.getElementById('modalCover').className = `modal-cover ${post.cover || 'cover-blue'}`;
+    document.getElementById('modalCover').textContent = post.emoji || '📄';
+    document.getElementById('modalMeta').innerHTML = `
+      <span class="post-cat ${catClass[post.category] || 'cat-cert'}">${post.category}</span>
+      <span style="font-size:12px;color:var(--text-3);margin-left:8px">${formatDate(post.date)}</span>
+    `;
+    document.getElementById('modalTitle').textContent = post.title;
+    document.getElementById('modalBody').textContent = post.content;
+    document.getElementById('postModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  /* ── Filters ── */
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.cat;
+      renderPosts();
+    });
+  });
+
+  /* ── Modal close ── */
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('postModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('postModal')) closeModal();
+  });
+  function closeModal() {
+    document.getElementById('postModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  /* ── WA ── */
+  document.getElementById('modalWa').addEventListener('click', () => {
+    window.open(waUrl('Olá, Vinicius! Li um artigo no blog da Notum e tenho uma dúvida sobre Certificado Digital.'), '_blank', 'noopener');
+  });
+  document.getElementById('waFloat').addEventListener('click', e => {
+    e.preventDefault();
+    window.open(waUrl('Olá, Vinicius! Vim pelo blog da Notum Digital e gostaria de mais informações.'), '_blank', 'noopener');
+  });
+
+  /* ── Nav hamburger ── */
+  const hamburger = document.getElementById('hamburger');
+  const mobileNav = document.getElementById('mobileNav');
+  const mobileBg  = document.getElementById('mobileBg');
+  function toggleMenu(open) {
+    const state = open !== undefined ? open : !hamburger.classList.contains('open');
+    hamburger.classList.toggle('open', state);
+    mobileNav.classList.toggle('open', state);
+    mobileBg.classList.toggle('open', state);
+    document.body.style.overflow = state ? 'hidden' : '';
+  }
+  hamburger.addEventListener('click', () => toggleMenu());
+  mobileBg.addEventListener('click', () => toggleMenu(false));
+  mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggleMenu(false)));
+
+  /* ── Nav scroll ── */
+  window.addEventListener('scroll', () => {
+    document.querySelector('.nav-inner')?.classList.toggle('scrolled', window.scrollY > 60);
+  }, { passive: true });
+
+  renderPosts();
+  </script>
+</body>
+</html>
