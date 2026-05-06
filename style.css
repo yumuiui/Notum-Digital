@@ -911,6 +911,7 @@ button { font-family: inherit; }
 @media (max-width: 768px) {
   #heroCanvas, .hero-grid-overlay { display: none; }
   .cert-card-3d { transform: rotateX(4deg) rotateY(-8deg) !important; }
+  .fb { display: none; }
   .section { padding: 72px 0; }
   .nav-links, .btn-nav { display: none; }
   .hamburger { display: flex; }
